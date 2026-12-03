@@ -9,64 +9,65 @@ import '../widgets/battery_display.dart';
 import '../widgets/quick_launch_sidebar.dart';
 import '../../../core/constants/app_colors.dart';
 
-/// Halo layout: Glowing speed arc center, weather left, car below, music dock.
+/// Halo layout: Glowing speed arc center, weather left, car below.
 class HaloLayout extends StatelessWidget {
   const HaloLayout({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
       child: Row(
         children: [
-          // Left column: Weather + Navigation
+          // Left column
           SizedBox(
-            width: 160,
+            width: 150,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const BatteryDisplay(),
-                const SizedBox(height: 12),
-                const WeatherDisplay(),
-                const Spacer(),
-                const NavigationDisplay(),
-                const Spacer(),
+              children: const [
+                BatteryDisplay(),
+                SizedBox(height: 16),
+                WeatherDisplay(),
+                Spacer(),
+                NavigationDisplay(),
+                SizedBox(height: 8),
               ],
             ),
           ),
           const SizedBox(width: 12),
-          // Center: Speed arc + car + music
+          // Center
           Expanded(
             child: Column(
               children: [
-                const ClockDisplay(),
-                const SizedBox(height: 8),
-                // Speed with halo effect
+                const Align(
+                  alignment: Alignment.topRight,
+                  child: ClockDisplay(),
+                ),
                 Expanded(
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
-                      // Halo glow behind speed
+                      // Halo glow
                       Container(
-                        width: 200,
-                        height: 200,
+                        width: 220,
+                        height: 220,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.primary.withValues(alpha: 0.1),
-                              blurRadius: 60,
-                              spreadRadius: 20,
-                            ),
-                          ],
+                          gradient: RadialGradient(
+                            colors: [
+                              AppColors.primary.withValues(alpha: 0.08),
+                              AppColors.primary.withValues(alpha: 0.02),
+                              Colors.transparent,
+                            ],
+                          ),
                         ),
                       ),
                       Column(
                         mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          const SpeedDisplay(),
-                          const SizedBox(height: 8),
-                          const CarDisplay(height: 140, showLabel: false),
+                        children: const [
+                          SpeedDisplay(fontSize: 80),
+                          SizedBox(height: 4),
+                          CarDisplay(height: 130, showLabel: false),
                         ],
                       ),
                     ],
@@ -76,8 +77,7 @@ class HaloLayout extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 12),
-          // Right sidebar
+          const SizedBox(width: 8),
           const QuickLaunchSidebar(),
         ],
       ),

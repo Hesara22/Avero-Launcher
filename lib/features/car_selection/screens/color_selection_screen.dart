@@ -18,8 +18,7 @@ class ColorSelectionScreen extends ConsumerStatefulWidget {
   });
 
   @override
-  ConsumerState<ColorSelectionScreen> createState() =>
-      _ColorSelectionScreenState();
+  ConsumerState<ColorSelectionScreen> createState() => _ColorSelectionScreenState();
 }
 
 class _ColorSelectionScreenState extends ConsumerState<ColorSelectionScreen> {
@@ -30,8 +29,7 @@ class _ColorSelectionScreenState extends ConsumerState<ColorSelectionScreen> {
   void initState() {
     super.initState();
     _colors = CarData.getColorsForModel(widget.carModel.id);
-    _selectedColor =
-        CarData.getDefaultColor(widget.carModel.id) ?? _colors.first;
+    _selectedColor = CarData.getDefaultColor(widget.carModel.id) ?? _colors.first;
   }
 
   @override
@@ -41,51 +39,58 @@ class _ColorSelectionScreenState extends ConsumerState<ColorSelectionScreen> {
       appBar: AppBar(
         title: Text(
           '${widget.brand.name} ${widget.carModel.displayName}',
-          style: const TextStyle(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.w600,
-          ),
+          style: const TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600),
         ),
         backgroundColor: AppColors.darkSurface,
         iconTheme: const IconThemeData(color: AppColors.textPrimary),
+        elevation: 0,
       ),
       body: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(20),
         child: Column(
           children: [
-            // Car preview with selected color
+            // Car preview with color
             Expanded(
               child: Center(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // Car image placeholder with color tint
-                    Container(
-                      width: 400,
+                    // Car image with color tint
+                    SizedBox(
                       height: 200,
-                      decoration: BoxDecoration(
-                        color: _selectedColor.color.withValues(alpha: 0.15),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: _selectedColor.color.withValues(alpha: 0.3),
-                          width: 2,
-                        ),
-                      ),
-                      child: Center(
-                        child: Icon(
-                          Icons.directions_car,
-                          size: 120,
-                          color: _selectedColor.color,
+                      child: widget.carModel.localBaseImage != null
+                          ? ColorFiltered(
+                              colorFilter: ColorFilter.mode(
+                                _adjustColor(_selectedColor.color),
+                                BlendMode.modulate,
+                              ),
+                              child: Image.asset(
+                                widget.carModel.localBaseImage!,
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, _, _) => _buildPlaceholder(),
+                              ),
+                            )
+                          : _buildPlaceholder(),
+                    ),
+                    const SizedBox(height: 12),
+                    // Color name
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 200),
+                      child: Text(
+                        _selectedColor.name,
+                        key: ValueKey(_selectedColor.id),
+                        style: const TextStyle(
+                          color: AppColors.textPrimary,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
                         ),
                       ),
                     ),
-                    const SizedBox(height: 16),
                     Text(
-                      _selectedColor.name,
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w500,
+                      widget.carModel.yearRange,
+                      style: TextStyle(
+                        color: AppColors.textSecondary.withValues(alpha: 0.5),
+                        fontSize: 13,
                       ),
                     ),
                   ],
@@ -95,84 +100,66 @@ class _ColorSelectionScreenState extends ConsumerState<ColorSelectionScreen> {
 
             // Color picker
             SizedBox(
-              height: 80,
+              height: 72,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: _colors.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 12),
+                separatorBuilder: (_, _) => const SizedBox(width: 10),
                 itemBuilder: (context, index) {
                   final color = _colors[index];
                   final isSelected = color.id == _selectedColor.id;
 
                   return GestureDetector(
                     onTap: () => setState(() => _selectedColor = color),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 48,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            color: color.color,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: isSelected
-                                  ? AppColors.primary
-                                  : AppColors.darkBorder,
-                              width: isSelected ? 3 : 1,
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            width: isSelected ? 50 : 44,
+                            height: isSelected ? 50 : 44,
+                            decoration: BoxDecoration(
+                              color: color.color,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: isSelected ? AppColors.primary : AppColors.darkBorder,
+                                width: isSelected ? 3 : 1,
+                              ),
+                              boxShadow: isSelected
+                                  ? [BoxShadow(
+                                      color: AppColors.primary.withValues(alpha: 0.4),
+                                      blurRadius: 10,
+                                      spreadRadius: 1,
+                                    )]
+                                  : null,
                             ),
-                            boxShadow: isSelected
-                                ? [
-                                    BoxShadow(
-                                      color:
-                                          AppColors.primary.withValues(alpha: 0.4),
-                                      blurRadius: 8,
-                                      spreadRadius: 2,
-                                    )
-                                  ]
-                                : null,
                           ),
-                        ),
-                        const SizedBox(height: 4),
-                        SizedBox(
-                          width: 60,
-                          child: Text(
-                            color.name,
-                            style: TextStyle(
-                              fontSize: 10,
-                              color: isSelected
-                                  ? AppColors.textPrimary
-                                  : AppColors.textSecondary,
-                            ),
-                            textAlign: TextAlign.center,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   );
                 },
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 20),
 
             // Confirm button
             SizedBox(
               width: double.infinity,
-              height: 56,
+              height: 54,
               child: ElevatedButton(
-                onPressed: () => _confirmSelection(),
+                onPressed: _confirmSelection,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  elevation: 0,
                 ),
                 child: const Text(
                   'Select This Car',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
                 ),
               ),
             ),
@@ -182,12 +169,18 @@ class _ColorSelectionScreenState extends ConsumerState<ColorSelectionScreen> {
     );
   }
 
-  void _confirmSelection() {
-    ref
-        .read(selectedCarProvider.notifier)
-        .selectCar(widget.carModel, _selectedColor);
+  Widget _buildPlaceholder() {
+    return Icon(Icons.directions_car_rounded, size: 100, color: _selectedColor.color);
+  }
 
-    // Pop back to dashboard
+  Color _adjustColor(Color color) {
+    final hsl = HSLColor.fromColor(color);
+    if (hsl.lightness < 0.15) return hsl.withLightness(0.18).toColor();
+    return color;
+  }
+
+  void _confirmSelection() {
+    ref.read(selectedCarProvider.notifier).selectCar(widget.carModel, _selectedColor);
     Navigator.of(context).popUntil((route) => route.isFirst);
   }
 }

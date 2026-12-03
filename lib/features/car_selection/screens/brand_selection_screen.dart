@@ -16,35 +16,31 @@ class BrandSelectionScreen extends StatelessWidget {
       appBar: AppBar(
         title: const Text(
           'Select Brand',
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.w600,
-          ),
+          style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600),
         ),
         backgroundColor: AppColors.darkSurface,
         iconTheme: const IconThemeData(color: AppColors.textPrimary),
+        elevation: 0,
       ),
       body: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(20),
         child: GridView.builder(
           gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 4,
-            crossAxisSpacing: 16,
-            mainAxisSpacing: 16,
-            childAspectRatio: 1.4,
+            crossAxisSpacing: 14,
+            mainAxisSpacing: 14,
+            childAspectRatio: 1.5,
           ),
           itemCount: brands.length,
           itemBuilder: (context, index) {
             return _BrandCard(
               brand: brands[index],
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) =>
-                        ModelSelectionScreen(brand: brands[index]),
-                  ),
-                );
-              },
+              modelCount: CarData.getModelsForBrand(brands[index].id).length,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => ModelSelectionScreen(brand: brands[index]),
+                ),
+              ),
             );
           },
         ),
@@ -53,29 +49,47 @@ class BrandSelectionScreen extends StatelessWidget {
   }
 }
 
-class _BrandCard extends StatelessWidget {
+class _BrandCard extends StatefulWidget {
   final CarBrand brand;
+  final int modelCount;
   final VoidCallback onTap;
 
-  const _BrandCard({required this.brand, required this.onTap});
+  const _BrandCard({required this.brand, required this.modelCount, required this.onTap});
+
+  @override
+  State<_BrandCard> createState() => _BrandCardState();
+}
+
+class _BrandCardState extends State<_BrandCard> {
+  bool _pressed = false;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.darkCard,
-      borderRadius: BorderRadius.circular(16),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.darkBorder, width: 1),
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapUp: (_) {
+        setState(() => _pressed = false);
+        widget.onTap();
+      },
+      onTapCancel: () => setState(() => _pressed = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 100),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: _pressed
+              ? AppColors.primary.withValues(alpha: 0.1)
+              : AppColors.darkCard,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: _pressed ? AppColors.primary.withValues(alpha: 0.4) : AppColors.darkBorder,
+            width: _pressed ? 1.5 : 0.5,
           ),
-          child: Center(
-            child: Text(
-              brand.name,
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Text(
+              widget.brand.name,
               style: const TextStyle(
                 color: AppColors.textPrimary,
                 fontSize: 18,
@@ -83,7 +97,15 @@ class _BrandCard extends StatelessWidget {
               ),
               textAlign: TextAlign.center,
             ),
-          ),
+            const SizedBox(height: 4),
+            Text(
+              '${widget.modelCount} model${widget.modelCount != 1 ? 's' : ''}',
+              style: TextStyle(
+                color: AppColors.textSecondary.withValues(alpha: 0.5),
+                fontSize: 11,
+              ),
+            ),
+          ],
         ),
       ),
     );

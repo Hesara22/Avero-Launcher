@@ -8,18 +8,17 @@ import '../widgets/navigation_display.dart';
 import '../widgets/battery_display.dart';
 import '../widgets/quick_launch_sidebar.dart';
 
-
-/// Classic layout: Traditional speedometer center-left, car right, clean & simple.
+/// Classic layout: Traditional — speed left, car right, top info bar.
 class ClassicLayout extends StatelessWidget {
   const ClassicLayout({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(20, 12, 12, 12),
       child: Column(
         children: [
-          // Top bar
+          // Top info bar
           Row(
             children: [
               const WeatherDisplay(compact: true),
@@ -31,30 +30,24 @@ class ClassicLayout extends StatelessWidget {
               const ClockDisplay(),
             ],
           ),
-          const SizedBox(height: 12),
-          // Main content
+          const SizedBox(height: 8),
+          // Main
           Expanded(
             child: Row(
               children: [
-                // Left: Big speed
                 const Expanded(
                   flex: 2,
                   child: Center(child: SpeedDisplay()),
                 ),
-                // Center: Car
                 const Expanded(
                   flex: 3,
-                  child: Center(
-                    child: CarDisplay(height: 200),
-                  ),
+                  child: Center(child: CarDisplay(height: 210)),
                 ),
-                // Right: Sidebar
                 const QuickLaunchSidebar(),
               ],
             ),
           ),
           const SizedBox(height: 8),
-          // Bottom: Music
           const MusicBar(),
         ],
       ),

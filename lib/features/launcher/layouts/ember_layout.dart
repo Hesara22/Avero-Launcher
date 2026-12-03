@@ -8,58 +8,59 @@ import '../widgets/navigation_display.dart';
 import '../widgets/battery_display.dart';
 import '../widgets/quick_launch_sidebar.dart';
 
-
 /// Ember layout: Big speed + weather on left, car center, sidebar right, music bottom.
-/// Orange accent lighting feel.
 class EmberLayout extends StatelessWidget {
   const EmberLayout({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(20, 12, 12, 12),
       child: Column(
         children: [
-          // Top bar
+          // Top bar: battery, nav, clock
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const BatteryDisplay(),
-              const Spacer(),
-              const NavigationDisplay(),
-              const Spacer(),
+              const SizedBox(width: 16),
+              const Expanded(child: Center(child: NavigationDisplay())),
+              const SizedBox(width: 16),
               const ClockDisplay(),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 4),
           // Main content
           Expanded(
             child: Row(
               children: [
-                // Left: Speed + Weather
+                // Left: Speed + Weather stacked
                 SizedBox(
-                  width: 180,
+                  width: 190,
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const SpeedDisplay(),
-                      const SizedBox(height: 16),
-                      const WeatherDisplay(),
+                    children: const [
+                      SpeedDisplay(),
+                      SizedBox(height: 20),
+                      WeatherDisplay(),
                     ],
                   ),
                 ),
-                // Center: Car
+                const SizedBox(width: 8),
+                // Center: Car display
                 const Expanded(
                   child: Center(
-                    child: CarDisplay(height: 220),
+                    child: CarDisplay(height: 230),
                   ),
                 ),
-                // Right: Sidebar
+                const SizedBox(width: 8),
+                // Right: Quick launch sidebar
                 const QuickLaunchSidebar(),
               ],
             ),
           ),
           const SizedBox(height: 8),
-          // Bottom: Music
+          // Bottom: Music bar
           const MusicBar(),
         ],
       ),

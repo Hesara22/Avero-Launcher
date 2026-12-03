@@ -4,7 +4,8 @@ import 'package:intl/intl.dart';
 import '../../../core/constants/app_colors.dart';
 
 class ClockDisplay extends StatefulWidget {
-  const ClockDisplay({super.key});
+  final bool compact;
+  const ClockDisplay({super.key, this.compact = false});
 
   @override
   State<ClockDisplay> createState() => _ClockDisplayState();
@@ -33,24 +34,52 @@ class _ClockDisplayState extends State<ClockDisplay> {
     final timeFormat = DateFormat('HH:mm');
     final dateFormat = DateFormat('EEE, MMM d');
 
+    if (widget.compact) {
+      return Text(
+        timeFormat.format(_now),
+        style: const TextStyle(
+          fontSize: 20,
+          fontWeight: FontWeight.w600,
+          color: AppColors.textPrimary,
+        ),
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(
-          timeFormat.format(_now),
-          style: const TextStyle(
-            fontSize: 32,
-            fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
-            letterSpacing: 1,
-          ),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.baseline,
+          textBaseline: TextBaseline.alphabetic,
+          children: [
+            Text(
+              timeFormat.format(_now),
+              style: const TextStyle(
+                fontSize: 34,
+                fontWeight: FontWeight.w700,
+                color: AppColors.textPrimary,
+                letterSpacing: 1,
+              ),
+            ),
+            const SizedBox(width: 4),
+            Text(
+              DateFormat('a').format(_now),
+              style: TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: AppColors.textSecondary.withValues(alpha: 0.6),
+              ),
+            ),
+          ],
         ),
         Text(
           dateFormat.format(_now),
-          style: const TextStyle(
-            fontSize: 14,
-            color: AppColors.textSecondary,
+          style: TextStyle(
+            fontSize: 13,
+            color: AppColors.textSecondary.withValues(alpha: 0.6),
+            letterSpacing: 0.5,
           ),
         ),
       ],

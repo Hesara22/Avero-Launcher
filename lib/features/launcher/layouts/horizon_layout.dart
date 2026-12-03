@@ -9,46 +9,58 @@ import '../widgets/battery_display.dart';
 import '../widgets/quick_launch_sidebar.dart';
 import '../../../core/constants/app_colors.dart';
 
-/// Horizon layout: Speed overlaid with glass effect, car prominent, panoramic feel.
+/// Horizon layout: Glass speed overlay, panoramic feel with gradient horizon.
 class HorizonLayout extends StatelessWidget {
   const HorizonLayout({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final screenHeight = MediaQuery.of(context).size.height;
+
     return Stack(
       children: [
-        // Subtle gradient background
+        // Background gradient with horizon line
         Positioned.fill(
           child: Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
+                stops: [0.0, 0.5, 0.52, 1.0],
                 colors: [
-                  Color(0xFF0D1117),
-                  Color(0xFF161B22),
-                  Color(0xFF0D1117),
+                  Color(0xFF0A0E14),
+                  Color(0xFF111820),
+                  Color(0xFF0F1318),
+                  Color(0xFF080B10),
                 ],
               ),
             ),
           ),
         ),
-        // Horizon line
+        // Subtle horizon glow
         Positioned(
           left: 0,
           right: 0,
-          top: MediaQuery.of(context).size.height * 0.55,
+          top: screenHeight * 0.48,
           child: Container(
-            height: 1,
-            color: AppColors.darkBorder.withValues(alpha: 0.3),
+            height: 2,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Colors.transparent,
+                  AppColors.primary.withValues(alpha: 0.15),
+                  AppColors.primary.withValues(alpha: 0.08),
+                  Colors.transparent,
+                ],
+              ),
+            ),
           ),
         ),
         // Content
         Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(20, 12, 12, 12),
           child: Column(
             children: [
-              // Top bar
               Row(
                 children: [
                   const WeatherDisplay(compact: true),
@@ -58,34 +70,32 @@ class HorizonLayout extends StatelessWidget {
                   const ClockDisplay(),
                 ],
               ),
-              const SizedBox(height: 8),
-              // Navigation card
+              const SizedBox(height: 4),
               const Align(
                 alignment: Alignment.centerLeft,
                 child: NavigationDisplay(),
               ),
-              // Main: Car + speed overlay
               Expanded(
                 child: Row(
                   children: [
-                    // Glass speed display
+                    // Glass speed
                     Expanded(
                       flex: 2,
                       child: Center(
                         child: Container(
-                          padding: const EdgeInsets.all(20),
+                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.05),
-                            borderRadius: BorderRadius.circular(20),
+                            color: Colors.white.withValues(alpha: 0.04),
+                            borderRadius: BorderRadius.circular(24),
                             border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.1),
+                              color: Colors.white.withValues(alpha: 0.08),
+                              width: 0.5,
                             ),
                           ),
-                          child: const SpeedDisplay(),
+                          child: const SpeedDisplay(fontSize: 88),
                         ),
                       ),
                     ),
-                    // Car
                     const Expanded(
                       flex: 3,
                       child: Center(
