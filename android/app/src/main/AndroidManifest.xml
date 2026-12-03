@@ -4,8 +4,14 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
 
-    <!-- Notification listener for music integration -->
+    <!-- Internet for weather API -->
+    <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- Notification listener for music + navigation -->
     <uses-permission android:name="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"/>
+
+    <!-- Query installed apps for app drawer -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"/>
 
     <application
         android:label="Avero"

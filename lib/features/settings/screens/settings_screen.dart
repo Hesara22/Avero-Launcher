@@ -12,16 +12,15 @@ class SettingsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final carState = ref.watch(selectedCarProvider);
     final themeMode = ref.watch(themeModeProvider);
+    final layout = ref.watch(dashboardLayoutProvider);
+    final headlights = ref.watch(headlightsProvider);
 
     return Scaffold(
       backgroundColor: AppColors.darkBackground,
       appBar: AppBar(
         title: const Text(
           'Settings',
-          style: TextStyle(
-            color: AppColors.textPrimary,
-            fontWeight: FontWeight.w600,
-          ),
+          style: TextStyle(color: AppColors.textPrimary, fontWeight: FontWeight.w600),
         ),
         backgroundColor: AppColors.darkSurface,
         iconTheme: const IconThemeData(color: AppColors.textPrimary),
@@ -29,26 +28,41 @@ class SettingsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.all(24),
         children: [
-          // Car section
-          _SectionHeader(title: 'Vehicle'),
+          // Vehicle
+          const _SectionHeader(title: 'Vehicle'),
           _SettingsTile(
             icon: Icons.directions_car,
             title: 'Selected Car',
-            subtitle: carState.hasSelection
-                ? carState.carModel!.displayName
-                : 'No car selected',
-            onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                    builder: (_) => const BrandSelectionScreen()),
-              );
-            },
+            subtitle: carState.hasSelection ? carState.carModel!.displayName : 'No car selected',
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const BrandSelectionScreen()),
+            ),
+          ),
+          const SizedBox(height: 8),
+          _SettingsTile(
+            icon: Icons.lightbulb,
+            title: 'Headlights',
+            subtitle: headlights ? 'On' : 'Off',
+            trailing: Switch(
+              value: headlights,
+              onChanged: (_) => ref.read(headlightsProvider.notifier).toggle(),
+              activeTrackColor: AppColors.primary,
+            ),
           ),
 
           const SizedBox(height: 24),
 
-          // Display section
-          _SectionHeader(title: 'Display'),
+          // Layout
+          const _SectionHeader(title: 'Dashboard Layout'),
+          _LayoutPicker(
+            selected: layout,
+            onSelect: (l) => ref.read(dashboardLayoutProvider.notifier).setLayout(l),
+          ),
+
+          const SizedBox(height: 24),
+
+          // Display
+          const _SectionHeader(title: 'Display'),
           _SettingsTile(
             icon: Icons.brightness_6,
             title: 'Theme',
@@ -58,8 +72,8 @@ class SettingsScreen extends ConsumerWidget {
 
           const SizedBox(height: 24),
 
-          // About section
-          _SectionHeader(title: 'About'),
+          // About
+          const _SectionHeader(title: 'About'),
           _SettingsTile(
             icon: Icons.info_outline,
             title: AppConstants.appName,
@@ -72,14 +86,10 @@ class SettingsScreen extends ConsumerWidget {
 
   String _themeModeLabel(String mode) {
     switch (mode) {
-      case 'dark':
-        return 'Always Dark';
-      case 'light':
-        return 'Always Light';
-      case 'auto':
-        return 'Auto (time-based)';
-      default:
-        return mode;
+      case 'dark': return 'Always Dark';
+      case 'light': return 'Always Light';
+      case 'auto': return 'Auto (time-based)';
+      default: return mode;
     }
   }
 
@@ -90,57 +100,30 @@ class SettingsScreen extends ConsumerWidget {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
       ),
-      builder: (context) {
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Padding(
-                padding: EdgeInsets.all(16),
-                child: Text(
-                  'Theme Mode',
-                  style: TextStyle(
-                    color: AppColors.textPrimary,
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                  ),
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Padding(
+              padding: EdgeInsets.all(16),
+              child: Text('Theme Mode', style: TextStyle(color: AppColors.textPrimary, fontSize: 18, fontWeight: FontWeight.w600)),
+            ),
+            for (final entry in {'dark': 'Always Dark', 'light': 'Always Light', 'auto': 'Auto (time-based)'}.entries)
+              ListTile(
+                leading: Icon(
+                  entry.key == 'dark' ? Icons.dark_mode : entry.key == 'light' ? Icons.light_mode : Icons.brightness_auto,
+                  color: AppColors.textPrimary,
                 ),
-              ),
-              ListTile(
-                leading:
-                    const Icon(Icons.dark_mode, color: AppColors.textPrimary),
-                title: const Text('Always Dark',
-                    style: TextStyle(color: AppColors.textPrimary)),
+                title: Text(entry.value, style: const TextStyle(color: AppColors.textPrimary)),
                 onTap: () {
-                  ref.read(themeModeProvider.notifier).setMode('dark');
+                  ref.read(themeModeProvider.notifier).setMode(entry.key);
                   Navigator.pop(context);
                 },
               ),
-              ListTile(
-                leading:
-                    const Icon(Icons.light_mode, color: AppColors.textPrimary),
-                title: const Text('Always Light',
-                    style: TextStyle(color: AppColors.textPrimary)),
-                onTap: () {
-                  ref.read(themeModeProvider.notifier).setMode('light');
-                  Navigator.pop(context);
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.brightness_auto,
-                    color: AppColors.textPrimary),
-                title: const Text('Auto (time-based)',
-                    style: TextStyle(color: AppColors.textPrimary)),
-                onTap: () {
-                  ref.read(themeModeProvider.notifier).setMode('auto');
-                  Navigator.pop(context);
-                },
-              ),
-              const SizedBox(height: 8),
-            ],
-          ),
-        );
-      },
+            const SizedBox(height: 8),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -153,15 +136,7 @@ class _SectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
-      child: Text(
-        title,
-        style: const TextStyle(
-          color: AppColors.primary,
-          fontSize: 14,
-          fontWeight: FontWeight.w600,
-          letterSpacing: 1,
-        ),
-      ),
+      child: Text(title, style: const TextStyle(color: AppColors.primary, fontSize: 14, fontWeight: FontWeight.w600, letterSpacing: 1)),
     );
   }
 }
@@ -171,13 +146,9 @@ class _SettingsTile extends StatelessWidget {
   final String title;
   final String subtitle;
   final VoidCallback? onTap;
+  final Widget? trailing;
 
-  const _SettingsTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    this.onTap,
-  });
+  const _SettingsTile({required this.icon, required this.title, required this.subtitle, this.onTap, this.trailing});
 
   @override
   Widget build(BuildContext context) {
@@ -197,29 +168,81 @@ class _SettingsTile extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                    Text(
-                      subtitle,
-                      style: const TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 13,
-                      ),
-                    ),
+                    Text(title, style: const TextStyle(color: AppColors.textPrimary, fontSize: 16, fontWeight: FontWeight.w500)),
+                    Text(subtitle, style: const TextStyle(color: AppColors.textSecondary, fontSize: 13)),
                   ],
                 ),
               ),
-              if (onTap != null)
-                const Icon(Icons.chevron_right, color: AppColors.textSecondary),
+              if (trailing != null) trailing!
+              else if (onTap != null) const Icon(Icons.chevron_right, color: AppColors.textSecondary),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _LayoutPicker extends StatelessWidget {
+  final String selected;
+  final ValueChanged<String> onSelect;
+
+  const _LayoutPicker({required this.selected, required this.onSelect});
+
+  static const _layouts = [
+    ('ember', 'Ember', Icons.local_fire_department, 'Speed + weather left, car center'),
+    ('halo', 'Halo', Icons.blur_circular, 'Glowing speed arc, centered'),
+    ('classic', 'Classic', Icons.dashboard, 'Traditional speedometer layout'),
+    ('horizon', 'Horizon', Icons.landscape, 'Glass speed overlay, panoramic'),
+    ('calm', 'Calm', Icons.spa, 'Large speed, minimal distractions'),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 100,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        itemCount: _layouts.length,
+        separatorBuilder: (_, _) => const SizedBox(width: 12),
+        itemBuilder: (context, index) {
+          final (id, name, icon, desc) = _layouts[index];
+          final isSelected = id == selected;
+
+          return GestureDetector(
+            onTap: () => onSelect(id),
+            child: Container(
+              width: 140,
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: isSelected ? AppColors.primary.withValues(alpha: 0.15) : AppColors.darkCard,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: isSelected ? AppColors.primary : AppColors.darkBorder,
+                  width: isSelected ? 2 : 1,
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(icon, color: isSelected ? AppColors.primary : AppColors.textSecondary, size: 20),
+                      const SizedBox(width: 6),
+                      Text(name, style: TextStyle(
+                        color: isSelected ? AppColors.primary : AppColors.textPrimary,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      )),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Text(desc, style: const TextStyle(color: AppColors.textSecondary, fontSize: 10), maxLines: 2),
+                ],
+              ),
+            ),
+          );
+        },
       ),
     );
   }

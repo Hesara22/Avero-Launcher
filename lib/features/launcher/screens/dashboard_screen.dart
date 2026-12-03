@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import '../widgets/speed_display.dart';
-import '../widgets/car_display.dart';
-import '../widgets/music_bar.dart';
-import '../widgets/clock_display.dart';
 import '../providers/app_providers.dart';
+import '../layouts/ember_layout.dart';
+import '../layouts/halo_layout.dart';
+import '../layouts/classic_layout.dart';
+import '../layouts/horizon_layout.dart';
+import '../layouts/calm_layout.dart';
 import '../../car_selection/screens/brand_selection_screen.dart';
-import '../../settings/screens/settings_screen.dart';
 import '../../../core/constants/app_colors.dart';
 
 class DashboardScreen extends ConsumerStatefulWidget {
@@ -21,7 +21,6 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   @override
   void initState() {
     super.initState();
-    // Immersive mode for head unit
     SystemChrome.setEnabledSystemUIMode(SystemUiMode.immersiveSticky);
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.landscapeLeft,
@@ -32,102 +31,93 @@ class _DashboardScreenState extends ConsumerState<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final carState = ref.watch(selectedCarProvider);
+    final layout = ref.watch(dashboardLayoutProvider);
+
+    // If no car selected, show selection prompt
+    if (!carState.hasSelection) {
+      return _buildCarSelectionPrompt();
+    }
 
     return Scaffold(
       backgroundColor: AppColors.darkBackground,
       body: SafeArea(
-        child: Stack(
-          children: [
-            // Main content
-            Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                children: [
-                  // Top bar: settings + clock
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      // Settings button
-                      IconButton(
-                        icon: const Icon(
-                          Icons.settings,
-                          color: AppColors.textSecondary,
-                          size: 28,
-                        ),
-                        onPressed: () => _openSettings(context),
-                      ),
-                      const ClockDisplay(),
-                    ],
-                  ),
-
-                  // Center content: speed + car
-                  Expanded(
-                    child: Row(
-                      children: [
-                        // Speed display (left side)
-                        const Expanded(
-                          flex: 2,
-                          child: Center(child: SpeedDisplay()),
-                        ),
-
-                        // Car display (center-right)
-                        Expanded(
-                          flex: 3,
-                          child: GestureDetector(
-                            onTap: carState.hasSelection
-                                ? null
-                                : () => _openCarSelection(context),
-                            onLongPress: () => _openCarSelection(context),
-                            child: const Center(child: CarDisplay()),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-
-                  // Music bar (bottom)
-                  const MusicBar(),
-                ],
-              ),
-            ),
-
-            // "Select car" prompt if no car selected
-            if (!carState.hasSelection)
-              Positioned(
-                bottom: 100,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: TextButton.icon(
-                    onPressed: () => _openCarSelection(context),
-                    icon: const Icon(Icons.add_circle_outline,
-                        color: AppColors.primary),
-                    label: const Text(
-                      'Tap to select your car',
-                      style: TextStyle(
-                        color: AppColors.primary,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-          ],
+        child: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 300),
+          child: _buildLayout(layout),
         ),
       ),
     );
   }
 
-  void _openCarSelection(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const BrandSelectionScreen()),
-    );
+  Widget _buildLayout(String layout) {
+    switch (layout) {
+      case 'ember':
+        return const EmberLayout(key: ValueKey('ember'));
+      case 'halo':
+        return const HaloLayout(key: ValueKey('halo'));
+      case 'classic':
+        return const ClassicLayout(key: ValueKey('classic'));
+      case 'horizon':
+        return const HorizonLayout(key: ValueKey('horizon'));
+      case 'calm':
+        return const CalmLayout(key: ValueKey('calm'));
+      default:
+        return const EmberLayout(key: ValueKey('ember'));
+    }
   }
 
-  void _openSettings(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => const SettingsScreen()),
+  Widget _buildCarSelectionPrompt() {
+    return Scaffold(
+      backgroundColor: AppColors.darkBackground,
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Icon(
+              Icons.directions_car,
+              size: 80,
+              color: AppColors.primary,
+            ),
+            const SizedBox(height: 24),
+            const Text(
+              'Welcome to Avero',
+              style: TextStyle(
+                color: AppColors.textPrimary,
+                fontSize: 28,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 8),
+            const Text(
+              'Select your vehicle to get started',
+              style: TextStyle(
+                color: AppColors.textSecondary,
+                fontSize: 16,
+              ),
+            ),
+            const SizedBox(height: 32),
+            ElevatedButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                    builder: (_) => const BrandSelectionScreen()),
+              ),
+              icon: const Icon(Icons.add),
+              label: const Text('Select Your Car'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.primary,
+                foregroundColor: Colors.white,
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                textStyle: const TextStyle(
+                    fontSize: 18, fontWeight: FontWeight.w600),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

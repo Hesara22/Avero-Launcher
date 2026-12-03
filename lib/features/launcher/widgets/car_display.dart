@@ -4,11 +4,14 @@ import '../providers/app_providers.dart';
 import '../../../core/constants/app_colors.dart';
 
 class CarDisplay extends ConsumerWidget {
-  const CarDisplay({super.key});
+  final double height;
+  final bool showLabel;
+  const CarDisplay({super.key, this.height = 200, this.showLabel = true});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final carState = ref.watch(selectedCarProvider);
+    final headlightsOn = ref.watch(headlightsProvider);
 
     if (!carState.hasSelection) {
       return _buildPlaceholder();
@@ -20,33 +23,39 @@ class CarDisplay extends ConsumerWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Car image with color tint
         SizedBox(
-          height: 200,
-          child: _CarRenderWidget(
-            assetPath: model.localBaseImage,
-            tintColor: color?.color,
+          height: height,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              // Base car with color tint
+              _CarRenderWidget(
+                assetPath: model.localBaseImage,
+                tintColor: color?.color,
+              ),
+              // Headlight glow effect
+              if (headlightsOn)
+                Positioned(
+                  left: 0,
+                  top: 0,
+                  bottom: 0,
+                  child: _HeadlightGlow(color: color?.color),
+                ),
+            ],
           ),
         ),
-        const SizedBox(height: 12),
-        // Car name
-        Text(
-          model.displayName,
-          style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-            color: AppColors.textSecondary,
-            letterSpacing: 1,
-          ),
-        ),
-        if (model.yearRange.isNotEmpty)
+        if (showLabel) ...[
+          const SizedBox(height: 8),
           Text(
-            model.yearRange,
+            model.displayName,
             style: const TextStyle(
-              fontSize: 12,
-              color: AppColors.speedUnit,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: AppColors.textSecondary,
+              letterSpacing: 1,
             ),
           ),
+        ],
       ],
     );
   }
@@ -75,15 +84,6 @@ class CarDisplay extends ConsumerWidget {
   }
 }
 
-/// Renders a car image with color tinting.
-///
-/// The base car image should be WHITE/LIGHT on a TRANSPARENT background.
-/// We use BlendMode.modulate which multiplies the source color with the tint:
-/// - White pixels become the tint color
-/// - Black pixels stay black
-/// - Transparent pixels stay transparent
-///
-/// For very dark colors (black cars), we blend differently to preserve detail.
 class _CarRenderWidget extends StatelessWidget {
   final String? assetPath;
   final Color? tintColor;
@@ -92,20 +92,13 @@ class _CarRenderWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (assetPath == null) {
-      return const SizedBox.shrink();
-    }
+    if (assetPath == null) return const SizedBox.shrink();
 
     final color = tintColor ?? Colors.white;
-
-    // For very dark colors, lighten slightly to preserve car detail
     final adjustedColor = _adjustForVisibility(color);
 
     return ColorFiltered(
-      colorFilter: ColorFilter.mode(
-        adjustedColor,
-        BlendMode.modulate,
-      ),
+      colorFilter: ColorFilter.mode(adjustedColor, BlendMode.modulate),
       child: Image.asset(
         assetPath!,
         fit: BoxFit.contain,
@@ -132,16 +125,34 @@ class _CarRenderWidget extends StatelessWidget {
     );
   }
 
-  /// For very dark colors (like black), lighten them slightly so the car
-  /// shape is still visible against the dark dashboard background.
   Color _adjustForVisibility(Color color) {
     final hsl = HSLColor.fromColor(color);
-
-    // If the color is very dark (lightness < 0.15), bump it up
     if (hsl.lightness < 0.15) {
       return hsl.withLightness(0.18).toColor();
     }
-
     return color;
+  }
+}
+
+class _HeadlightGlow extends StatelessWidget {
+  final Color? color;
+  const _HeadlightGlow({this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 80,
+      decoration: BoxDecoration(
+        gradient: RadialGradient(
+          center: Alignment.centerLeft,
+          radius: 1.5,
+          colors: [
+            Colors.yellow.withValues(alpha: 0.15),
+            Colors.yellow.withValues(alpha: 0.05),
+            Colors.transparent,
+          ],
+        ),
+      ),
+    );
   }
 }

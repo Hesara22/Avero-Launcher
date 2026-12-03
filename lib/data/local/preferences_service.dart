@@ -20,11 +20,20 @@ class PreferencesService {
   Future<void> setThemeMode(String mode) =>
       _prefs.setString('theme_mode', mode);
 
+  // Dashboard layout: 'ember', 'halo', 'classic', 'horizon', 'calm'
+  String get dashboardLayout => _prefs.getString('dashboard_layout') ?? 'ember';
+  Future<void> setDashboardLayout(String layout) =>
+      _prefs.setString('dashboard_layout', layout);
+
   // First run
   bool get isFirstRun => _prefs.getBool('is_first_run') ?? true;
   Future<void> setFirstRunComplete() => _prefs.setBool('is_first_run', false);
 
-  // Headlights on
+  // Headlights
   bool get headlightsOn => _prefs.getBool('headlights_on') ?? false;
   Future<void> setHeadlightsOn(bool on) => _prefs.setBool('headlights_on', on);
+
+  bool get headlightsAuto => _prefs.getBool('headlights_auto') ?? true;
+  Future<void> setHeadlightsAuto(bool auto) =>
+      _prefs.setBool('headlights_auto', auto);
 }

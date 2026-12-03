@@ -1,7 +1,12 @@
+import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/services/speed_service.dart';
 import '../../../core/services/music_service.dart';
+import '../../../core/services/weather_service.dart';
+import '../../../core/services/navigation_service.dart';
+import '../../../core/services/system_info_service.dart';
+import '../../../core/services/app_launcher_service.dart';
 import '../../../data/local/preferences_service.dart';
 import '../../../data/local/car_data.dart';
 import '../../../data/models/car_model.dart';
@@ -40,6 +45,55 @@ final musicServiceProvider = Provider<MusicService>((ref) {
 final musicStreamProvider = StreamProvider<MusicInfo>((ref) {
   final service = ref.watch(musicServiceProvider);
   return service.musicStream;
+});
+
+// Weather
+final weatherServiceProvider = Provider<WeatherService>((ref) {
+  final service = WeatherService();
+  service.start();
+  ref.onDispose(() => service.dispose());
+  return service;
+});
+
+final weatherStreamProvider = StreamProvider<WeatherInfo>((ref) {
+  final service = ref.watch(weatherServiceProvider);
+  return service.weatherStream;
+});
+
+// Navigation
+final navigationServiceProvider = Provider<NavigationService>((ref) {
+  final service = NavigationService();
+  service.start();
+  ref.onDispose(() => service.dispose());
+  return service;
+});
+
+final navigationStreamProvider = StreamProvider<NavigationInfo>((ref) {
+  final service = ref.watch(navigationServiceProvider);
+  return service.navigationStream;
+});
+
+// System Info (battery, etc.)
+final systemInfoServiceProvider = Provider<SystemInfoService>((ref) {
+  final service = SystemInfoService();
+  service.start();
+  ref.onDispose(() => service.dispose());
+  return service;
+});
+
+final systemInfoStreamProvider = StreamProvider<SystemInfo>((ref) {
+  final service = ref.watch(systemInfoServiceProvider);
+  return service.systemInfoStream;
+});
+
+// App Launcher
+final appLauncherServiceProvider = Provider<AppLauncherService>((ref) {
+  return AppLauncherService();
+});
+
+final installedAppsProvider = FutureProvider<List<InstalledApp>>((ref) {
+  final service = ref.watch(appLauncherServiceProvider);
+  return service.getInstalledApps();
 });
 
 // Selected car
@@ -121,5 +175,57 @@ class ThemeModeNotifier extends StateNotifier<String> {
       return hour < 6 || hour >= 18;
     }
     return state == 'dark';
+  }
+}
+
+// Dashboard layout
+final dashboardLayoutProvider =
+    StateNotifierProvider<DashboardLayoutNotifier, String>((ref) {
+  final prefs = ref.watch(preferencesServiceProvider);
+  return DashboardLayoutNotifier(prefs);
+});
+
+class DashboardLayoutNotifier extends StateNotifier<String> {
+  final PreferencesService _prefs;
+
+  DashboardLayoutNotifier(this._prefs) : super(_prefs.dashboardLayout);
+
+  Future<void> setLayout(String layout) async {
+    state = layout;
+    await _prefs.setDashboardLayout(layout);
+  }
+}
+
+// Headlights
+final headlightsProvider =
+    StateNotifierProvider<HeadlightsNotifier, bool>((ref) {
+  final prefs = ref.watch(preferencesServiceProvider);
+  return HeadlightsNotifier(prefs);
+});
+
+class HeadlightsNotifier extends StateNotifier<bool> {
+  final PreferencesService _prefs;
+
+  HeadlightsNotifier(this._prefs) : super(_autoDetectHeadlights()) {
+    // Auto-update based on time
+    Timer.periodic(const Duration(minutes: 1), (_) {
+      if (_prefs.headlightsAuto) {
+        state = _autoDetectHeadlights();
+      }
+    });
+  }
+
+  static bool _autoDetectHeadlights() {
+    final hour = DateTime.now().hour;
+    return hour < 6 || hour >= 18;
+  }
+
+  void toggle() {
+    state = !state;
+    _prefs.setHeadlightsOn(state);
+  }
+
+  void setAuto() {
+    state = _autoDetectHeadlights();
   }
 }
